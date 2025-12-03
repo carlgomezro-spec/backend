@@ -1,24 +1,29 @@
-const pool = require("../config/db");
+const pool = require('../config/db');
+const queries = require('../models/queries').booking;
 
 module.exports = {
-    getAllBookings: () =>
-        pool.query(`
-            SELECT b.*, u.name AS user_name, t.name AS tattoo_name
-            FROM booking b
-            JOIN users u ON b.id_user = u.id_user
-            JOIN tattoos t ON b.id_tattoo = t.id_tattoo
-        `),
+  getAll: async () => {
+    const { rows } = await pool.query(queries.getAll);
+    return rows;
+  },
 
-    getBookingById: (id_booking) =>
-        pool.query("SELECT * FROM booking WHERE id_booking = $1", [id_booking]),
+  getById: async (id_booking) => {
+    const { rows } = await pool.query(queries.getById, [id_booking]);
+    return rows[0];
+  },
 
-    createBooking: ({ id_user, id_tattoo, date_booking, hour_booking }) =>
-        pool.query(
-            `INSERT INTO booking (id_user, id_tattoo, date_booking, hour_booking)
-             VALUES ($1,$2,$3,$4) RETURNING *`,
-            [id_user, id_tattoo, date_booking, hour_booking]
-        ),
+  create: async ({ id_user, id_tattoo, date_booking, hour_booking }) => {
+    const { rows } = await pool.query(queries.create, [id_user, id_tattoo, date_booking, hour_booking]);
+    return rows[0];
+  },
 
-    deleteBooking: (id_booking) =>
-        pool.query("DELETE FROM booking WHERE id_booking = $1", [id_booking]),
+  update: async (id_booking, { id_user, id_tattoo, date_booking, hour_booking }) => {
+    const { rows } = await pool.query(queries.update, [id_user, id_tattoo, date_booking, hour_booking, id_booking]);
+    return rows[0];
+  },
+
+  delete: async (id_booking) => {
+    const { rows } = await pool.query(queries.delete, [id_booking]);
+    return rows[0];
+  }
 };

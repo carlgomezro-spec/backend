@@ -1,8 +1,11 @@
-const express = require("express");
+const express = require('express');
 const router = express.Router();
-const tattooCtrl = require("../controllers/tattoo.controller");
+const tattooController = require('../controllers/tattoo.controller');
 
-router.get("/", tattooCtrl.getTattoos);
-router.post("/", tattooCtrl.createTattoo);
+router.get('/', tattooController.getAllTattoos);
+router.get('/:id', tattooController.getTattooById);
+router.post('/', tattooController.createTattoo);
+router.put('/:id', tattooController.updateTattoo);
+router.delete('/:id', tattooController.deleteTattoo);
 
 module.exports = router;
