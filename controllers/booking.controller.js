@@ -1,19 +1,51 @@
-const Booking = require("../models/booking.model");
+const Booking = require('../models/booking.model');
 
-exports.getBookings = async (req, res) => {
+module.exports = {
+  getAllBookings: async (req, res) => {
     try {
-        const result = await Booking.getAllBookings();
-        res.json(result.rows);
+      const bookings = await Booking.getAll();
+      res.json(bookings);
     } catch (err) {
-        res.status(500).json({ error: err.message });
+      res.status(500).json({ error: err.message });
     }
-};
+  },
 
-exports.createBooking = async (req, res) => {
+  getBookingById: async (req, res) => {
     try {
-        const result = await Booking.createBooking(req.body);
-        res.json(result.rows[0]);
+      const booking = await Booking.getById(req.params.id);
+      if (!booking) return res.status(404).json({ message: 'Booking not found' });
+      res.json(booking);
     } catch (err) {
-        res.status(500).json({ error: err.message });
+      res.status(500).json({ error: err.message });
     }
+  },
+
+  createBooking: async (req, res) => {
+    try {
+      const newBooking = await Booking.create(req.body);
+      res.status(201).json(newBooking);
+    } catch (err) {
+      res.status(500).json({ error: err.message });
+    }
+  },
+
+  updateBooking: async (req, res) => {
+    try {
+      const updatedBooking = await Booking.update(req.params.id, req.body);
+      if (!updatedBooking) return res.status(404).json({ message: 'Booking not found' });
+      res.json(updatedBooking);
+    } catch (err) {
+      res.status(500).json({ error: err.message });
+    }
+  },
+
+  deleteBooking: async (req, res) => {
+    try {
+      const deletedBooking = await Booking.delete(req.params.id);
+      if (!deletedBooking) return res.status(404).json({ message: 'Booking not found' });
+      res.json(deletedBooking);
+    } catch (err) {
+      res.status(500).json({ error: err.message });
+    }
+  }
 };

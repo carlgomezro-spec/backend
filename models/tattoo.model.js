@@ -1,17 +1,29 @@
-const pool = require("../config/db");
+const pool = require('../config/db');
+const queries = require('../models/queries').tattoo;
 
 module.exports = {
-    getAllTattoos: () => pool.query("SELECT * FROM tattoos"),
+  getAll: async () => {
+    const { rows } = await pool.query(queries.getAll);
+    return rows;
+  },
 
-    getTattooById: (id_tattoo) =>
-        pool.query("SELECT * FROM tattoos WHERE id_tattoo = $1", [id_tattoo]),
+  getById: async (id_tattoo) => {
+    const { rows } = await pool.query(queries.getById, [id_tattoo]);
+    return rows[0];
+  },
 
-    createTattoo: ({ name, description, image }) =>
-        pool.query(
-            "INSERT INTO tattoos (name, description, image) VALUES ($1,$2,$3) RETURNING *",
-            [name, description, image]
-        ),
+  create: async ({ name, description, image }) => {
+    const { rows } = await pool.query(queries.create, [name, description, image]);
+    return rows[0];
+  },
 
-    deleteTattoo: (id_tattoo) =>
-        pool.query("DELETE FROM tattoos WHERE id_tattoo = $1", [id_tattoo]),
+  update: async (id_tattoo, { name, description, image }) => {
+    const { rows } = await pool.query(queries.update, [name, description, image, id_tattoo]);
+    return rows[0];
+  },
+
+  delete: async (id_tattoo) => {
+    const { rows } = await pool.query(queries.delete, [id_tattoo]);
+    return rows[0];
+  }
 };
